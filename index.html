@@ -1187,7 +1187,7 @@
                 <button type="button" id="admLoginCancel" class="adm-btn ghost">ยกเลิก</button>
                 <button type="button" id="admLoginOk" class="adm-btn primary">เข้าสู่ระบบ</button>
             </div>
-            <p class="adm-hint">ใช้รหัสผ่านของบัญชีแอดมินที่สร้างไว้ใน Firebase Authentication</p>
+            <p class="adm-hint">รหัสผ่านเริ่มต้น: <b>admin1234</b> (ควรเปลี่ยนหลังเข้าสู่ระบบ)</p>
         </div>
     </div>
 
@@ -1232,7 +1232,7 @@
             <div class="adm-group">
                 <div class="adm-label">แก้ไขข้อมูล</div>
                 <button type="button" id="admToggleEdit" class="adm-btn primary block">เปิดโหมดแก้ไขข้อความ</button>
-                <button type="button" id="admSave" class="adm-btn block">บันทึกทันที</button>
+                <button type="button" id="admSave" class="adm-btn block">บันทึกการเปลี่ยนแปลง</button>
                 <p class="adm-hint">เปิดโหมดแก้ไขแล้วคลิกที่ข้อความหรือตัวเลขช่องใดก็ได้เพื่อพิมพ์แก้ไข ช่อง “คิดเป็น …%” จะปรับแถบกราฟให้อัตโนมัติ และคลิกที่การ์ด หมวด รายการ หรือแถวใดก็ได้เพื่อ ทำสำเนา / ลบ / ย้ายลำดับ</p>
             </div>
 
@@ -1241,12 +1241,12 @@
                 <input type="text" id="admFind" class="adm-input" placeholder="ข้อความเดิม เช่น พ.ย. 69">
                 <input type="text" id="admRepl" class="adm-input" placeholder="เปลี่ยนเป็น เช่น ธ.ค. 69">
                 <button type="button" id="admReplaceAll" class="adm-btn block">แทนที่ทั้งหมด</button>
-                <p class="adm-hint">เหมาะกับการเปลี่ยนเดือน/ปีของรายงาน (รวมชื่อแท็บเบราว์เซอร์) ระบบจะบันทึกให้อัตโนมัติ</p>
+                <p class="adm-hint">เหมาะกับการเปลี่ยนเดือน/ปีของรายงาน (รวมชื่อแท็บเบราว์เซอร์) แล้วกด “บันทึก”</p>
             </div>
 
             <div class="adm-group">
                 <div class="adm-label">ไฟล์และการสำรองข้อมูล</div>
-                <p class="adm-hint">แก้แล้วระบบบันทึกอัตโนมัติ ข้อมูลอัปเดตที่ลิงก์เดิมทันที ไม่ต้องแก้โค้ดหรือส่งลิงก์ใหม่</p>
+                <p class="adm-hint">กด “บันทึก” แล้วข้อมูลจะอัปเดตที่ลิงก์เดิมทันที ไม่ต้องส่งลิงก์ใหม่</p>
                 <button type="button" id="admExportHtml" class="adm-btn block">ดาวน์โหลดไฟล์ HTML (ฝังข้อมูลที่แก้แล้ว)</button>
                 <button type="button" id="admExportJson" class="adm-btn block">สำรองข้อมูล (JSON)</button>
                 <button type="button" id="admImportJson" class="adm-btn block">นำเข้าข้อมูล (JSON)</button>
@@ -1274,30 +1274,13 @@
         <button type="button" id="admBarAddCard" class="adm-btn ghost sm">+ การ์ด</button>
         <button type="button" id="admBarMenu" class="adm-btn ghost sm">เมนู</button>
         <button type="button" id="admBarDiscard" class="adm-btn ghost sm">ย้อนการแก้ไข</button>
-        <button type="button" id="admBarDone" class="adm-btn primary sm">เสร็จสิ้น</button>
+        <button type="button" id="admBarDone" class="adm-btn primary sm">บันทึกและเสร็จสิ้น</button>
     </div>
 </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script>
     // ===================== ระบบแอดมินหลังบ้าน =====================
     (function () {
-        // ===== ตั้งค่า Firebase: คัดลอกจาก Firebase Console > Project settings > Your apps (Web app) =====
-        const FIREBASE_CONFIG = {
-            apiKey: 'AIzaSyAdaQ0aPf8EM5dOq22SCmTT4bYzq54UHz4',
-            authDomain: 'uttaradit-water.firebaseapp.com',
-            databaseURL: 'https://uttaradit-water-default-rtdb.asia-southeast1.firebasedatabase.app',   // ตรวจให้ตรงกับหน้า Realtime Database (ในภาพถูกตัดท้าย)
-            projectId: 'uttaradit-water',
-            storageBucket: 'uttaradit-water.firebasestorage.app',
-            messagingSenderId: '642053290581',
-            appId: '1:642053290581:web:dc5d92a6f482eaf16972dc'
-        };
-        const ADMIN_EMAIL = 'admin@example.com';   // ★ เปลี่ยนเป็นอีเมลแอดมินที่สร้างไว้ใน Firebase Authentication
-        const FB_DOC = 'report/snapshot';          // ตำแหน่งข้อมูลใน Realtime Database
-        const FB_READY = !/^YOUR_/.test(FIREBASE_CONFIG.apiKey) && !!window.firebase;
-        let fbAuth = null;
         const LS_V1 = 'rid_report_overrides_v1';      // รูปแบบเก่า (แก้เฉพาะข้อความ) ใช้ย้ายข้อมูลเดิมเข้าระบบใหม่
         const LS_DATA = 'rid_report_snapshot_v2';      // รูปแบบใหม่: เก็บเนื้อหาทั้งหน้า
         const LS_PW = 'rid_admin_pw_v1';
@@ -1578,61 +1561,23 @@
             ls.del(LS_V1);
         }
 
-        // ---- 3) บันทึกอัตโนมัติ / ย้อนการแก้ไข / รีเซ็ต
-        // พิมพ์แก้ไขแล้วหยุดสั้น ๆ ระบบบันทึกให้เองลงที่เก็บข้อมูลของหน้านี้ (db) โดยไม่ต้องแก้โค้ดหรือเผยแพร่ใหม่
-        // ทุกคนที่เปิดลิงก์ (และล็อกอิน) จะเห็นข้อมูลล่าสุดทันที; ใน localStorage เก็บสำเนาไว้ใช้เมื่อออฟไลน์
-        const AUTO_MS = 800;
-        let autoTimer, saving = false, failN = 0;
-        let dbReady = Promise.resolve(), db = null, snapRef = null, synced = false, hadRemote = false, lastT = 0, lastApplied = '', pendingRemote = null;
-        const sig = (o) => JSON.stringify([o.title, o.header, o.main, o.footer]);
-        function scheduleAuto() {
-            clearTimeout(autoTimer);
-            autoTimer = setTimeout(() => { if (dirty && !saving) save(); }, AUTO_MS);
-        }
-        function setBarText(txt) { const el = $('admBarText'); if (el) el.textContent = txt; }
+        // ---- 3) บันทึก / ย้อนการแก้ไข / รีเซ็ต
         function setDirty(v) {
             dirty = v;
-            if (v) scheduleAuto(); else clearTimeout(autoTimer);
             $('admDot').classList.toggle('dirty', v);
-            if (v) setBarText('กำลังบันทึกอัตโนมัติ…');
-            else setBarText('โหมดแก้ไข: คลิกข้อความเพื่อแก้ / คลิกกล่องเพื่อเพิ่ม-ลบ-ย้าย');
+            $('admBarText').textContent = v ? 'มีการแก้ไขที่ยังไม่บันทึก' : 'โหมดแก้ไข: คลิกข้อความเพื่อแก้ / คลิกกล่องเพื่อเพิ่ม-ลบ-ย้าย';
         }
-        function applyRemote(o) {
-            if (!o || o.v !== 2 || typeof o.main !== 'string') return;
-            const t = Number(o.t) || 0;
-            if (t && t <= lastT) return;                 // เป็นของที่เราบันทึกเอง หรือเก่ากว่า
-            if (sig(o) === lastApplied) { lastT = Math.max(lastT, t); return; }
-            if (editing || dirty) { pendingRemote = o; return; }   // กำลังแก้ไขอยู่: ยังไม่ทับ
-            lastT = t; lastApplied = sig(o);
-            ls.set(LS_DATA, JSON.stringify(o));
-            setSnapshot(o);
-        }
-        async function initDb() {
-            if (!FB_READY) return;
+        let artifactApi = null;
+        async function getArtifactApi() {
+            if (artifactApi) return artifactApi;
             try {
-                firebase.initializeApp(FIREBASE_CONFIG);
-                db = firebase.database(); fbAuth = firebase.auth();
-            } catch (e) { db = null; }
-            if (!db) return;
-            const ref = db.ref(FB_DOC);
-            snapRef = {   // ตัวแปลง Realtime Database ให้ใช้รูปแบบเดียวกับโค้ดส่วนอื่น
-                onSnapshot(next, err) {
-                    const h = ref.on('value', s => next({ exists: s.exists(), data: () => s.val(), metadata: { fromCache: false } }), err);
-                    return () => ref.off('value', h);
-                },
-                set: (o) => ref.set(o),
-                delete: () => ref.remove()
-            };
-            const slow = setTimeout(() => toast('เชื่อมต่อที่เก็บข้อมูลช้า ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด'), 10000);
-            snapRef.onSnapshot(snap => {
-                if (snap.metadata.fromCache) { if (snap.exists) applyRemote(snap.data()); return; }
-                clearTimeout(slow); synced = true;
-                if (snap.exists) { hadRemote = true; applyRemote(snap.data()); }
-                else if (hadRemote && !editing && !dirty) {   // มีคนกดรีเซ็ตจากอีกเครื่อง
-                    hadRemote = false; lastT = 0; lastApplied = ''; ls.del(LS_DATA); setSnapshot(baseline);
+                if (window.claude && claude.use) {
+                    artifactApi = await Promise.race([claude.use('artifact'), new Promise(r => setTimeout(() => r(null), 4000))]);
                 }
-            }, () => { clearTimeout(slow); });
+            } catch (e) { artifactApi = null; }
+            return artifactApi;
         }
+        let saving = false;
         async function save() {
             if (saving) return;
             saving = true;
@@ -1640,21 +1585,17 @@
             try {
                 const snap = getSnapshot(); snap.t = t;
                 ls.set(LS_DATA, JSON.stringify(snap));
-                pendingRemote = null;
                 setDirty(false);
-                if (!snapRef) await Promise.race([dbReady, new Promise(r => setTimeout(r, 15000))]);   // รอการเชื่อมต่อให้เสร็จก่อน
-                if (!snapRef) { setBarText('บันทึกในเครื่องนี้แล้ว แต่ยังไม่ได้เชื่อมที่เก็บข้อมูลกลาง — ตรวจ FIREBASE_CONFIG ที่ต้นสคริปต์'); return; }
-                if (!synced) { setDirty(true); return; }   // รอให้อ่านข้อมูลเดิมเสร็จก่อน จะได้ไม่ทับ
-                await snapRef.set(snap);
-                lastT = t; lastApplied = sig(snap); hadRemote = true; failN = 0;
-                if (!dirty) setBarText('บันทึกอัตโนมัติแล้ว ✓ ' + new Date(t).toLocaleTimeString('th-TH'));
+                const api = await getArtifactApi();
+                if (!api) { toast('บันทึกแล้ว (เก็บในเครื่องนี้เท่านั้น)'); return; }
+                toast('กำลังบันทึกขึ้นลิงก์…');
+                await api.publish(buildHtml(t));   // สำเร็จแล้วทุกหน้าที่เปิดอยู่จะโหลดเวอร์ชันใหม่เอง
             } catch (e) {
                 const c = e && e.code;
-                if ((c === 'unavailable' || c === 'resource_exhausted') && ++failN < 3) { setDirty(true); }
-                else if (c === 'invalid_argument' || c === 'not_granted' || c === 'permission-denied' || c === 'PERMISSION_DENIED') toast('บันทึกในเครื่องนี้แล้ว แต่บัญชีนี้ไม่มีสิทธิ์บันทึกข้อมูลกลาง (ต้องล็อกอินแอดมิน)');
-                else if (c === 'quota_exceeded') toast('พื้นที่เก็บข้อมูลของหน้านี้เต็ม บันทึกได้เฉพาะในเครื่องนี้');
-                else toast('บันทึกขึ้นที่เก็บข้อมูลกลางไม่สำเร็จ (ยังเก็บไว้ในเครื่องนี้แล้ว)');
-            } finally { saving = false; if (dirty) scheduleAuto(); }
+                if (c === 'conflict') return;
+                if (c === 'not_granted' || c === 'not_writer') toast('บันทึกในเครื่องนี้แล้ว แต่ไม่มีสิทธิ์แก้ไขลิงก์นี้ (ต้องเป็นเจ้าของหรือผู้แก้ไข)');
+                else toast('บันทึกขึ้นลิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+            } finally { saving = false; }
         }
         function discard() {
             setSnapshot(loadSaved() || baseline);
@@ -1663,10 +1604,8 @@
         }
         function resetAll() {
             ls.del(LS_DATA); ls.del(LS_V1);
-            pendingRemote = null; lastT = 0; lastApplied = ''; hadRemote = false;
             setSnapshot(baseline);
             setDirty(false);
-            if (snapRef) snapRef.delete().catch(() => toast('ลบข้อมูลกลางไม่สำเร็จ'));
             toast('รีเซ็ตเป็นค่าเริ่มต้นแล้ว');
         }
 
@@ -1678,7 +1617,7 @@
             $('admEditBar').hidden = !on;
             $('admToggleEdit').textContent = on ? 'ปิดโหมดแก้ไข' : 'เปิดโหมดแก้ไขข้อความ';
             $('admStatus').textContent = 'โหมดแก้ไข: ' + (on ? 'เปิด' : 'ปิด');
-            if (on) setDirty(dirty); else { setActive(null); if (pendingRemote && !dirty) { const o = pendingRemote; pendingRemote = null; applyRemote(o); } }
+            if (on) setDirty(dirty); else setActive(null);
             reflow();
         }
 
@@ -1868,27 +1807,16 @@
         function closeLogin() { $('admLogin').hidden = true; }
         const isAuthed = () => ss.get(SS_AUTH) === '1';
 
-        async function tryLogin() {
-            const pw = $('admPw').value;
-            let ok = false;
-            if (fbAuth) {
-                try { await fbAuth.signInWithEmailAndPassword(ADMIN_EMAIL, pw); ok = true; }
-                catch (e) {
-                    ok = false;
-                    const c = (e && e.code) || '';
-                    const msg = c === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิดล็อกอินแบบอีเมล/รหัสผ่านใน Firebase Authentication'
-                        : c === 'auth/network-request-failed' ? 'เชื่อมต่อ Firebase ไม่ได้ (ตรวจอินเทอร์เน็ต/โดเมนที่อนุญาต)'
-                        : (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-email') ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ตรวจ ADMIN_EMAIL ในไฟล์และบัญชีใน Authentication)'
-                        : 'ล็อกอินไม่สำเร็จ: ' + c;
-                    $('admLoginErr').textContent = msg;
-                }
-            } else { ok = hash(pw) === pwHash(); if (!ok) $('admLoginErr').textContent = 'รหัสผ่านไม่ถูกต้อง'; }
-            if (ok) { ss.set(SS_AUTH, '1'); closeLogin(); openDrawer(); toast('เข้าสู่ระบบแอดมินแล้ว'); }
-            else { $('admLoginErr').hidden = false; $('admPw').select(); }
+        function tryLogin() {
+            if (hash($('admPw').value) === pwHash()) {
+                ss.set(SS_AUTH, '1'); closeLogin(); openDrawer(); toast('เข้าสู่ระบบแอดมินแล้ว');
+            } else {
+                $('admLoginErr').hidden = false; $('admPw').select();
+            }
         }
         function logout() {
             if (dirty) { toast('มีการแก้ไขที่ยังไม่บันทึก — บันทึกก่อน หรือกด “ย้อนการแก้ไข”'); return; }
-            setEdit(false); ss.del(SS_AUTH); if (fbAuth) fbAuth.signOut(); closeDrawer(); toast('ออกจากระบบแล้ว');
+            setEdit(false); ss.del(SS_AUTH); closeDrawer(); toast('ออกจากระบบแล้ว');
         }
 
         // ---- 8) ส่งออก / นำเข้า
@@ -1933,7 +1861,8 @@
                 try {
                     const o = JSON.parse(r.result);
                     if (!o || o.v !== 2 || typeof o.main !== 'string') throw new Error('bad');
-                    setSnapshot(o); setDirty(true);
+                    ls.set(LS_DATA, JSON.stringify(o));
+                    setSnapshot(o); setDirty(false);
                     toast('นำเข้าข้อมูลเรียบร้อยแล้ว');
                 } catch (e) { toast('ไฟล์ไม่ถูกต้อง (ต้องเป็นไฟล์สำรองจากระบบเวอร์ชันนี้)'); }
             };
@@ -1951,7 +1880,7 @@
             });
             if (document.title.includes(find)) { count++; document.title = document.title.split(find).join(repl); }
             syncBars(); reflow();
-            if (count) { setDirty(true); toast('แทนที่ ' + count + ' จุด — ระบบกำลังบันทึกให้อัตโนมัติ'); }
+            if (count) { setDirty(true); toast('แทนที่ ' + count + ' จุด — อย่าลืมกด “บันทึก”'); }
             else toast('ไม่พบข้อความที่ค้นหา');
         }
 
@@ -1980,8 +1909,6 @@
             const saved = loadSaved();
             if (saved) setSnapshot(saved); else migrateV1();
             syncBars(); refreshEditable(); updateAutoBtn();
-            if (saved) { lastT = Number(saved.t) || 0; lastApplied = sig(saved); }
-            dbReady = initDb();   // เชื่อมที่เก็บข้อมูลกลาง (บันทึกอัตโนมัติ + ซิงก์ทุกเครื่อง)
 
             // ปุ่มแอดมินอยู่ในส่วนหัวที่ถูกโหลดใหม่ได้ จึงใช้การดักที่ document
             document.addEventListener('click', e => {
@@ -2064,8 +1991,6 @@
                 }
             });
             window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-            document.addEventListener('visibilitychange', () => { if (document.hidden && dirty && !saving) save(); });
-            window.addEventListener('pagehide', () => { if (dirty && !saving) save(); });
         });
     })();
     </script>
