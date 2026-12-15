@@ -1577,6 +1577,44 @@
             } catch (e) { artifactApi = null; }
             return artifactApi;
         }
+        // ---- Firebase Realtime Database (ใช้ REST ตรง ๆ ไม่ต้องล็อกอิน/ไม่ต้องผูกอีเมล)
+        const FB_URL = 'https://ridutt-8aeb0-default-rtdb.firebaseio.com/rid_report.json';
+        let lastRemoteT = 0;
+        async function fbGet() {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 8000);
+            try {
+                const r = await fetch(FB_URL + '?_=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const o = await r.json();
+                return (o && o.v === 2 && typeof o.main === 'string') ? o : null;
+            } finally { clearTimeout(timer); }
+        }
+        async function fbPut(snap) {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 12000);
+            try {
+                const r = await fetch(FB_URL, {
+                    method: 'PUT', signal: ctl.signal,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(snap)
+                });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+            } finally { clearTimeout(timer); }
+        }
+        // ดึงข้อมูลล่าสุดจาก Firebase มาแสดง (ไม่ทับขณะกำลังแก้ไข)
+        async function syncFromRemote(force) {
+            if (!force && (editing || dirty || saving)) return;
+            try {
+                const o = await fbGet();
+                if (!o) return;
+                const rt = Number(o.t) || 0;
+                if (!force && rt <= lastRemoteT) return;
+                lastRemoteT = rt;
+                ls.set(LS_DATA, JSON.stringify(o));
+                setSnapshot(o);
+            } catch (e) { /* ออฟไลน์/ยังไม่ได้ตั้งกฎฐานข้อมูล -> ใช้ข้อมูลในเครื่องต่อไป */ }
+        }
         let saving = false;
         async function save() {
             if (saving) return;
@@ -1586,15 +1624,14 @@
                 const snap = getSnapshot(); snap.t = t;
                 ls.set(LS_DATA, JSON.stringify(snap));
                 setDirty(false);
-                const api = await getArtifactApi();
-                if (!api) { toast('บันทึกแล้ว (เก็บในเครื่องนี้เท่านั้น)'); return; }
-                toast('กำลังบันทึกขึ้นลิงก์…');
-                await api.publish(buildHtml(t));   // สำเร็จแล้วทุกหน้าที่เปิดอยู่จะโหลดเวอร์ชันใหม่เอง
-            } catch (e) {
-                const c = e && e.code;
-                if (c === 'conflict') return;
-                if (c === 'not_granted' || c === 'not_writer') toast('บันทึกในเครื่องนี้แล้ว แต่ไม่มีสิทธิ์แก้ไขลิงก์นี้ (ต้องเป็นเจ้าของหรือผู้แก้ไข)');
-                else toast('บันทึกขึ้นลิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+                toast('กำลังบันทึกขึ้น Firebase…');
+                try {
+                    await fbPut(snap);
+                    lastRemoteT = t;
+                    toast('บันทึกขึ้น Firebase เรียบร้อยแล้ว ทุกเครื่องเห็นข้อมูลใหม่');
+                } catch (e) {
+                    toast('บันทึกในเครื่องนี้แล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ (ตรวจสอบ Rules ของฐานข้อมูล / อินเทอร์เน็ต)');
+                }
             } finally { saving = false; }
         }
         function discard() {
@@ -1606,7 +1643,9 @@
             ls.del(LS_DATA); ls.del(LS_V1);
             setSnapshot(baseline);
             setDirty(false);
-            toast('รีเซ็ตเป็นค่าเริ่มต้นแล้ว');
+            const t = Date.now(), snap = Object.assign({}, baseline, { t: t });
+            fbPut(snap).then(() => { lastRemoteT = t; toast('รีเซ็ตเป็นค่าเริ่มต้นแล้ว (รวมถึงบน Firebase)'); })
+                       .catch(() => toast('รีเซ็ตในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ'));
         }
 
         // ---- 4) โหมดแก้ไข
@@ -1909,6 +1948,11 @@
             const saved = loadSaved();
             if (saved) setSnapshot(saved); else migrateV1();
             syncBars(); refreshEditable(); updateAutoBtn();
+
+            // โหลดข้อมูลจาก Firebase ทันทีที่เปิดหน้า แล้วตรวจซ้ำทุก 20 วินาที
+            syncFromRemote(true);
+            setInterval(() => syncFromRemote(false), 20000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromRemote(false); });
 
             // ปุ่มแอดมินอยู่ในส่วนหัวที่ถูกโหลดใหม่ได้ จึงใช้การดักที่ document
             document.addEventListener('click', e => {
