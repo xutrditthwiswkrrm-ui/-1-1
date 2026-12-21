@@ -1187,7 +1187,6 @@
                 <button type="button" id="admLoginCancel" class="adm-btn ghost">ยกเลิก</button>
                 <button type="button" id="admLoginOk" class="adm-btn primary">เข้าสู่ระบบ</button>
             </div>
-            <p class="adm-hint">รหัสผ่านเริ่มต้น: <b>admin1234</b> (ควรเปลี่ยนหลังเข้าสู่ระบบ)</p>
         </div>
     </div>
 
@@ -1237,6 +1236,15 @@
             </div>
 
             <div class="adm-group">
+                <div class="adm-label">เพิ่มเดือน (ข้อมูลย้อนหลัง)</div>
+                <select id="admMonthSel" class="adm-input"><option value="0">มกราคม</option><option value="1">กุมภาพันธ์</option><option value="2">มีนาคม</option><option value="3">เมษายน</option><option value="4">พฤษภาคม</option><option value="5">มิถุนายน</option><option value="6">กรกฎาคม</option><option value="7">สิงหาคม</option><option value="8">กันยายน</option><option value="9">ตุลาคม</option><option value="10">พฤศจิกายน</option><option value="11">ธันวาคม</option></select>
+                <input type="number" id="admMonthYear" class="adm-input" placeholder="ปี พ.ศ. เช่น 2569" min="2500" max="2700">
+                <label class="adm-hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="admMonthMakeCur"> ตั้งเป็นเดือนปัจจุบันทันที</label>
+                <button type="button" id="admAddMonth" class="adm-btn primary block">+ เพิ่มเดือนนี้</button>
+                <p class="adm-hint">สร้างเดือนใหม่ในรายการย้อนหลัง โดยคัดลอกหน้าเดือนปัจจุบันเป็นแบบฟอร์มและเปลี่ยนชื่อเดือน/ปีให้ จากนั้นจะเปิดเดือนนั้นให้ ให้กด “เปิดโหมดแก้ไขข้อความ” แก้ตัวเลข แล้วกด “บันทึก” (บันทึกเฉพาะเดือนนั้น ไม่กระทบเดือนปัจจุบัน) ใช้เพิ่มเดือนที่ยังไม่เคยกรอกในระบบได้</p>
+            </div>
+
+            <div class="adm-group">
                 <div class="adm-label">ค้นหาและแทนที่ทั้งหน้า</div>
                 <input type="text" id="admFind" class="adm-input" placeholder="ข้อความเดิม เช่น พ.ย. 69">
                 <input type="text" id="admRepl" class="adm-input" placeholder="เปลี่ยนเป็น เช่น ธ.ค. 69">
@@ -1254,17 +1262,36 @@
                 <button type="button" id="admReset" class="adm-btn danger block">รีเซ็ตเป็นค่าเริ่มต้น</button>
             </div>
 
-            <div class="adm-group">
-                <div class="adm-label">เปลี่ยนรหัสผ่าน</div>
-                <input type="password" id="admPwOld" class="adm-input" placeholder="รหัสผ่านปัจจุบัน" autocomplete="current-password">
-                <input type="password" id="admPwNew" class="adm-input" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)" autocomplete="new-password">
-                <input type="password" id="admPwNew2" class="adm-input" placeholder="ยืนยันรหัสผ่านใหม่" autocomplete="new-password">
-                <button type="button" id="admPwSave" class="adm-btn block">บันทึกรหัสผ่านใหม่</button>
-            </div>
-
             <button type="button" id="admLogout" class="adm-btn ghost block">ออกจากระบบ</button>
         </div>
     </aside>
+
+    <!-- =================== ดูข้อมูลย้อนหลังรายเดือน =================== -->
+    <style>
+        #histBar{position:fixed;left:14px;bottom:14px;z-index:45;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #fbcfe8;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(190,24,93,.18);font-size:13px;color:#9d174d;max-width:calc(100vw - 28px)}
+        #histBar label{font-weight:600;white-space:nowrap}
+        #histSel{border:1px solid #f9a8d4;border-radius:10px;padding:5px 8px;background:#fdf2f8;color:#831843;font:inherit;min-width:0;max-width:52vw}
+        #histBar{display:none !important}   /* ซ่อนกล่องด้านล่าง ใช้ป้ายเดือนที่ส่วนหัวแทน (กล่องนี้ยังเป็นแหล่งรายการเดือนให้ป้ายด้านบน) */
+        #histBanner{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#be185d;color:#fff;padding:8px 14px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+        #histBanner[hidden],#histBanner button[hidden]{display:none}
+        #histBanner button{background:#fff;color:#be185d;border:0;border-radius:10px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+        body.hist-viewing{padding-top:46px}
+        body.admin-editing [data-hist-ui]{display:none !important}
+        #histSelTop{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+        .hist-chev{width:14px;height:14px;flex:none;pointer-events:none}
+        #histSelTop,#histSel{color:#831843}
+        #histSelTop option,#histSel option{color:#831843;background:#fff;font-size:16px;padding:6px 8px}
+        #histSelTop option:disabled,#histSel option:disabled{color:#9ca3af}
+    </style>
+    <div id="histBar">
+        <label for="histSel">ดูข้อมูลย้อนหลัง</label>
+        <select id="histSel" aria-label="เลือกเดือนที่ต้องการดูย้อนหลัง"><option value="">เดือนปัจจุบัน</option></select>
+    </div>
+    <div id="histBanner" role="status" hidden>
+        <span id="histBannerText"></span>
+        <button type="button" id="histSetCur" hidden>ตั้งเป็นเดือนปัจจุบัน</button>
+        <button type="button" id="histBack">กลับเดือนปัจจุบัน</button>
+    </div>
 
     <!-- แถบควบคุมขณะอยู่ในโหมดแก้ไข -->
     <div id="admEditBar" hidden>
@@ -1286,7 +1313,7 @@
         const LS_PW = 'rid_admin_pw_v1';
         const LS_AUTO = 'rid_autocalc_v1';
         const SS_AUTH = 'rid_admin_session_v1';
-        const DEFAULT_PW = 'admin1234';
+        const ADMIN_PW_HASH = '60f822cd282e3';   // แฮชของรหัสผ่านแอดมิน (ไม่เก็บรหัสจริงไว้ในไฟล์)
         const SKIP = 'button,.no-print,#adminRoot,script,style,svg,input,textarea';
         const REGIONS = ['header', 'main', 'footer'];
 
@@ -1325,7 +1352,7 @@
             h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
             return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
         }
-        const pwHash = () => ls.get(LS_PW) || hash(DEFAULT_PW);
+        const pwHash = () => ADMIN_PW_HASH;   // รหัสผ่านถูกกำหนดตายตัว เปลี่ยนจากหน้าเว็บไม่ได้
 
         const $ = (id) => document.getElementById(id);
         let editing = false, dirty = false, origTitle = '', baseline = null, active = null;
@@ -1337,7 +1364,7 @@
             const t = $('admToast');
             t.textContent = msg; t.hidden = false;
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+            toastTimer = setTimeout(() => { t.hidden = true; }, msg.length > 60 ? 6000 : 2600);
         }
 
         // ---- กดสองครั้งเพื่อยืนยัน (แทน confirm())
@@ -1518,6 +1545,7 @@
             if (s && s.value) { s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); }
         }
         function clean(root) {
+            root.querySelectorAll('[data-hist-ui]').forEach(e => e.remove());
             root.querySelectorAll('[contenteditable],[spellcheck]').forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); });
             root.querySelectorAll('[data-orig],[data-keywords]').forEach(e => { e.removeAttribute('data-orig'); e.removeAttribute('data-keywords'); });
             root.querySelectorAll('.accordion-section').forEach(s => s.classList.remove('accordion-collapsed', 'ring-2', 'ring-rid-500'));
@@ -1525,7 +1553,7 @@
         }
         function getSnapshot() {
             resetSearch();
-            const o = { v: 2, title: document.title };
+            const o = { v: 2, title: document.title, month: monthKeyFromText(document.title) };
             REGIONS.forEach(t => {
                 const c = document.querySelector('body > ' + t).cloneNode(true);
                 clean(c);
@@ -1536,7 +1564,7 @@
         function setSnapshot(o) {
             REGIONS.forEach(t => { if (typeof o[t] === 'string') document.querySelector('body > ' + t).innerHTML = o[t]; });
             document.title = typeof o.title === 'string' ? o.title : origTitle;
-            markEditable(); syncBars(); refreshEditable(); setActive(null); reflow();
+            markEditable(); syncBars(); refreshEditable(); setActive(null); reflow(); mountTop();
             if (typeof window.updateThemeIcons === 'function') window.updateThemeIcons(document.documentElement.classList.contains('dark'));
         }
         function loadSaved() {
@@ -1578,7 +1606,260 @@
             return artifactApi;
         }
         // ---- Firebase Realtime Database (ใช้ REST ตรง ๆ ไม่ต้องล็อกอิน/ไม่ต้องผูกอีเมล)
-        const FB_URL = 'https://ridutt-8aeb0-default-rtdb.firebaseio.com/rid_report.json';
+        // ที่อยู่ฐานข้อมูล (เปลี่ยนที่บรรทัดนี้ที่เดียว)
+        const FB_BASE = 'https://ridutt-8aeb0-default-rtdb.firebaseio.com';
+        const FB_URL = FB_BASE + '/rid_report.json';            // ข้อมูลเดือนปัจจุบัน (ที่ทุกคนเห็น)
+        const HIST_ROOT = FB_BASE + '/rid_history';              // คลังข้อมูลย้อนหลัง แยกเป็นรายเดือน
+        const histUrl = (k) => HIST_ROOT + '/' + encodeURIComponent(k) + '.json';
+
+        // ---- เดือนของรายงาน: อ่านจากชื่อรายงาน เช่น "พ.ย. 69" หรือ "พฤศจิกายน 2569" -> "2569-11"
+        const TH_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+        const TH_ABBR = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        function monthKeyFromText(txt) {
+            txt = String(txt || '');
+            for (let i = 0; i < 12; i++) {
+                const m = txt.match(new RegExp('(?:' + reEsc(TH_FULL[i]) + '|' + reEsc(TH_ABBR[i]) + ')\\s*(\\d{2,4})'));
+                if (!m) continue;
+                let y = parseInt(m[1], 10);
+                if (m[1].length === 2) y += 2500; else if (y < 2400) y += 543;
+                return y + '-' + String(i + 1).padStart(2, '0');
+            }
+            return null;
+        }
+        function monthLabel(key, short) {
+            const m = /^(\d{4})-(\d{2})$/.exec(key || '');
+            if (!m) return key || '';
+            const i = parseInt(m[2], 10) - 1;
+            return short ? TH_ABBR[i] + ' ' + String(m[1]).slice(2) : TH_FULL[i] + ' ' + m[1];
+        }
+        async function fbReq(url, opts, ms) {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), ms || 10000);
+            try {
+                const r = await fetch(url, Object.assign({ cache: 'no-store', signal: ctl.signal }, opts || {}));
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const txt = await r.text();
+                return txt ? JSON.parse(txt) : null;
+            } finally { clearTimeout(timer); }
+        }
+        function errHint(e) {
+            const m = String((e && e.message) || e || '');
+            if (/HTTP (401|403)/.test(m)) return 'ฐานข้อมูลไม่อนุญาตให้เขียน/อ่าน (' + m + ') — ต้องแก้ Rules ให้ครอบคลุม rid_history';
+            if (/HTTP 404/.test(m)) return 'ไม่พบฐานข้อมูล (' + m + ') — ตรวจที่อยู่ FB_BASE';
+            if (/HTTP/.test(m)) return 'ฐานข้อมูลตอบกลับผิดปกติ (' + m + ')';
+            if (/abort|fetch|network|Failed/i.test(m)) return 'เชื่อมต่อฐานข้อมูลไม่ได้ (' + m + ')';
+            return m || 'ไม่ทราบสาเหตุ';
+        }
+        const validSnap = (o) => (o && o.v === 2 && typeof o.main === 'string') ? o : null;
+        async function histKeys() {
+            const o = await fbReq(HIST_ROOT + '.json?shallow=true&_=' + Date.now());
+            return o ? Object.keys(o).filter(k => /^\d{4}-\d{2}$/.test(k)).sort().reverse() : [];
+        }
+        async function histGet(k) { return validSnap(await fbReq(histUrl(k) + '?_=' + Date.now())); }
+        async function histPut(k, snap) {
+            await fbReq(histUrl(k) + '?print=silent', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snap) }, 20000);
+        }
+        // ก่อนเขียนทับข้อมูลเดือนปัจจุบัน: ถ้าเดือนเดิมยังไม่มีในคลัง ให้เก็บเข้าคลังก่อน (กันข้อมูลเดือนก่อนหาย)
+        async function archiveOldIfNeeded(newKey) {
+            try {
+                let old = null;
+                try { old = await fbGet(); } catch (e) { old = null; }
+                if (!old) old = baseline;     // ฐานข้อมูลยังว่าง -> ใช้ข้อมูลในไฟล์
+                const oldKey = old && (old.month || monthKeyFromText(old.title));
+                if (!oldKey || oldKey === newKey) return;
+                if (await histGet(oldKey)) return;           // มีในคลังแล้ว ไม่ทับ
+                await histPut(oldKey, Object.assign({}, old, { month: oldKey, t: Number(old.t) || Date.now() }));
+            } catch (e) { /* ไม่ให้ขัดการบันทึกหลัก */ }
+        }
+
+        // ---- ดูข้อมูลย้อนหลัง (อ่านอย่างเดียว)
+        let viewing = null, liveCache = null;
+        function blockedByView() {
+            if (!viewing || isAuthed()) return false;
+            toast('กำลังดูข้อมูลย้อนหลัง (อ่านอย่างเดียว) — เข้าสู่ระบบแอดมินจึงจะแก้ไขได้');
+            return true;
+        }
+        function liveOnlyBlocked() {
+            if (!viewing) return false;
+            toast('ใช้ได้เฉพาะเดือนปัจจุบัน — กด “กลับเดือนปัจจุบัน” ก่อน');
+            return true;
+        }
+        function refreshBanner() {
+            if (!viewing) return;
+            $('histSetCur').hidden = !isAuthed();
+            $('histBannerText').textContent = 'กำลังดูข้อมูลย้อนหลัง: ' + monthLabel(viewing) +
+                (isAuthed() ? ' (แอดมิน: แก้ไขได้ กด “บันทึก” เพื่อเก็บเฉพาะเดือนนี้)' : ' (อ่านอย่างเดียว)');
+        }
+        function liveMonthKey() {
+            if (viewing && liveCache) return liveCache.month || monthKeyFromText(liveCache.title);
+            return monthKeyFromText(document.title);
+        }
+        async function refreshHistList() {
+            const sel = $('histSel'); if (!sel) return;
+            let keys = [];
+            try { keys = await histKeys(); } catch (e) { keys = []; }
+            const cur = liveMonthKey();
+            const all = keys.slice();
+            if (cur && !all.includes(cur)) all.push(cur);
+            all.sort().reverse();
+            const val = viewing || '';
+            sel.innerHTML = '';
+            if (!cur) {
+                const o0 = document.createElement('option');
+                o0.value = ''; o0.textContent = 'เดือนปัจจุบัน';
+                sel.appendChild(o0);
+            }
+            all.forEach(k => {
+                const o = document.createElement('option');
+                o.value = k === cur ? '' : k;
+                o.textContent = monthLabel(k) + (k === cur ? ' (เดือนปัจจุบัน)' : '');
+                sel.appendChild(o);
+            });
+            if (all.length <= 1) {
+                const n = document.createElement('option');
+                n.disabled = true; n.textContent = 'ยังไม่มีข้อมูลย้อนหลัง';
+                sel.appendChild(n);
+            }
+            sel.value = val;
+            mountTop();
+            const yi = $('admMonthYear');
+            if (yi && !yi.value && cur) { yi.value = cur.slice(0, 4); $('admMonthSel').value = String(parseInt(cur.slice(5), 10) - 1); }
+            autoCheckCur();
+        }
+        function autoCheckCur() {
+            const c = $('admMonthMakeCur'); if (!c) return;
+            const y = parseInt($('admMonthYear').value, 10);
+            const cur = liveMonthKey();
+            if (!(y >= 2500 && y <= 2700) || !cur) { c.checked = false; return; }
+            const key = y + '-' + String(parseInt($('admMonthSel').value, 10) + 1).padStart(2, '0');
+            c.checked = key > cur;            // เดือนที่ใหม่กว่าเดือนปัจจุบัน -> ติ๊กให้เป็นเดือนปัจจุบันโดยอัตโนมัติ (ยกเลิกติ๊กได้)
+        }
+        // ตั้งเดือนที่กำลังดูอยู่ให้เป็นเดือนปัจจุบัน (เดือนปัจจุบันเดิมจะถูกเก็บเข้าคลังย้อนหลัง)
+        async function setCurrent(key) {
+            if (!key || viewing !== key) return;
+            if (!isAuthed()) { toast('ต้องเข้าสู่ระบบแอดมินก่อน'); return; }
+            if (editing || dirty) { toast('บันทึกหรือย้อนการแก้ไขก่อนเปลี่ยนเดือนปัจจุบัน'); return; }
+            try {
+                toast('กำลังตั้ง ' + monthLabel(key) + ' เป็นเดือนปัจจุบัน…');
+                const target = await histGet(key);
+                if (!target) { toast('ไม่พบข้อมูลของเดือนนี้'); return; }
+                const old = liveCache, oldKey = old && (old.month || monthKeyFromText(old.title));
+                if (old && oldKey && oldKey !== key) await histPut(oldKey, Object.assign({}, old, { month: oldKey, t: Date.now() }));
+                const t = Date.now();
+                const live = Object.assign({}, target, { month: key, t: t });
+                await fbPut(live);
+                lastRemoteT = t;
+                ls.set(LS_DATA, JSON.stringify(live));
+                viewing = null; liveCache = null;
+                $('histBanner').hidden = true;
+                document.body.classList.remove('hist-viewing');
+                setSnapshot(live);
+                await refreshHistList();
+                toast(monthLabel(key) + ' เป็นเดือนปัจจุบันแล้ว ทุกเครื่องจะเห็นเดือนนี้เป็นหน้าแรก');
+            } catch (e) { console.error(e); toast('ตั้งเดือนปัจจุบันไม่สำเร็จ: ' + errHint(e)); }
+        }
+        function renameMonth(str, oldKey, newKey) {
+            const [oy, om] = oldKey.split('-').map(Number), [ny, nm] = newKey.split('-').map(Number);
+            [[TH_ABBR, 2], [TH_ABBR, 4], [TH_FULL, 4], [TH_FULL, 2]].forEach(([arr, len]) => {
+                const o = len === 2 ? String(oy).slice(2) : String(oy), n = len === 2 ? String(ny).slice(2) : String(ny);
+                str = str.replace(new RegExp(reEsc(arr[om - 1]) + '(\\s*)' + o + '(?!\\d)', 'g'), (m, sp) => arr[nm - 1] + sp + n);
+            });
+            return str;
+        }
+        async function addMonth() {
+            if (editing || dirty) { toast('บันทึกหรือย้อนการแก้ไขก่อนเพิ่มเดือน'); return; }
+            const mi = parseInt($('admMonthSel').value, 10), y = parseInt($('admMonthYear').value, 10);
+            if (!(y >= 2500 && y <= 2700)) { toast('กรอกปี พ.ศ. 4 หลัก เช่น 2569'); return; }
+            const key = y + '-' + String(mi + 1).padStart(2, '0');
+            if (key === liveMonthKey()) { toast('เดือนนี้คือเดือนปัจจุบันอยู่แล้ว'); return; }
+            const base = viewing ? liveCache : getSnapshot();
+            const oldKey = base && (base.month || monthKeyFromText(base.title));
+            if (!oldKey) { toast('ไม่พบเดือนในชื่อรายงาน (เช่น “พ.ย. 69”) จึงสร้างแบบฟอร์มไม่ได้'); return; }
+            try {
+                toast('กำลังสร้างเดือน ' + monthLabel(key) + '…');
+                let exists = null;
+                try { exists = await histGet(key); } catch (e) { exists = null; }
+                if (exists) { toast('มีข้อมูลเดือนนี้อยู่แล้ว — เปิดให้ดูแล้ว'); }
+                else {
+                    const snap = { v: 2, month: key, t: Date.now(), title: renameMonth(base.title || '', oldKey, key) };
+                    REGIONS.forEach(t => { snap[t] = renameMonth(base[t] || '', oldKey, key); });
+                    await histPut(key, snap);
+                    toast('เพิ่มเดือน ' + monthLabel(key) + ' แล้ว — เปิดโหมดแก้ไขเพื่อกรอกข้อมูล แล้วกด “บันทึก”');
+                }
+                const makeCur = $('admMonthMakeCur').checked;
+                closeDrawer();
+                await refreshHistList();
+                await viewMonth(key);
+                if (makeCur && viewing === key) await setCurrent(key);
+            } catch (e) { console.error(e); toast('เพิ่มเดือนไม่สำเร็จ: ' + errHint(e)); }
+        }
+        function syncTop() { const t = $('histSelTop'); if (t) t.value = $('histSel').value; }
+        // ใส่ตัวเลือกเดือนทับป้าย "ประจำเดือน ..." ที่ส่วนหัว (สร้างใหม่ทุกครั้งที่ส่วนหัวถูกโหลดใหม่ และไม่ถูกบันทึกลงข้อมูล)
+        function mountTop() {
+            const src = $('histSel'); if (!src) return;
+            document.querySelectorAll('header [data-hist-ui]').forEach(e => e.remove());
+            const span = Array.from(document.querySelectorAll('header span')).find(x => /^\s*ประจำเดือน/.test(x.textContent));
+            const badge = span && span.parentElement; if (!badge) return;
+            badge.style.position = 'relative';
+            const sel = document.createElement('select');
+            sel.id = 'histSelTop'; sel.className = 'no-print'; sel.setAttribute('data-hist-ui', '1');
+            sel.setAttribute('aria-label', 'เลือกเดือนที่ต้องการดู'); sel.title = 'กดเพื่อเลือกดูข้อมูลย้อนหลัง';
+            sel.innerHTML = src.innerHTML; sel.value = src.value;
+            const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            chev.setAttribute('class', 'hist-chev no-print'); chev.setAttribute('data-hist-ui', '1');
+            chev.setAttribute('viewBox', '0 0 24 24'); chev.setAttribute('fill', 'none'); chev.setAttribute('stroke', 'currentColor');
+            chev.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>';
+            badge.appendChild(chev); badge.appendChild(sel);
+        }
+        async function viewMonth(key) { await viewMonthInner(key); syncTop(); }
+        async function viewMonthInner(key) {
+            if (!key) return backToCurrent();
+            if (key === viewing) return;
+            if (editing || dirty) { toast('มีการแก้ไขที่ยังไม่บันทึก — บันทึกหรือย้อนการแก้ไขก่อนดูข้อมูลย้อนหลัง'); $('histSel').value = viewing || ''; return; }
+            try {
+                toast('กำลังโหลดข้อมูล ' + monthLabel(key) + '…');
+                const o = await histGet(key);
+                if (!o) { toast('ไม่พบข้อมูลของเดือนนี้'); $('histSel').value = viewing || ''; return; }
+                if (!viewing) liveCache = getSnapshot();
+                viewing = key;
+                document.body.classList.add('hist-viewing');
+                setSnapshot(o);
+                refreshBanner();
+                $('histBanner').hidden = false;
+                $('histSel').value = key;
+                window.scrollTo({ top: 0 });
+            } catch (e) {
+                console.error(e); toast('โหลดข้อมูลย้อนหลังไม่สำเร็จ: ' + errHint(e));
+                $('histSel').value = viewing || '';
+            }
+        }
+        function backToCurrent() {
+            if (!viewing) return;
+            const snap = liveCache;
+            viewing = null; liveCache = null;
+            $('histBanner').hidden = true;
+            document.body.classList.remove('hist-viewing');
+            if (snap) setSnapshot(snap);
+            $('histSel').value = ''; syncTop();
+            syncFromRemote(true);               // ดึงข้อมูลล่าสุดของเดือนปัจจุบันอีกครั้ง
+            refreshHistList();
+        }
+        function initHistory() {
+            $('histSel').addEventListener('change', e => viewMonth(e.target.value));
+            $('histSel').addEventListener('focus', () => { if (!viewing) refreshHistList(); });
+            $('histBack').addEventListener('click', backToCurrent);
+            $('admAddMonth').addEventListener('click', addMonth);
+            $('admMonthSel').addEventListener('change', autoCheckCur);
+            $('admMonthYear').addEventListener('input', autoCheckCur);
+            twoStep($('histSetCur'), 'กดอีกครั้งเพื่อยืนยัน', () => setCurrent(viewing));
+            document.addEventListener('change', e => {
+                if (e.target && e.target.id === 'histSelTop') { $('histSel').value = e.target.value; viewMonth(e.target.value); }
+            });
+            mountTop();
+            refreshHistList();
+            setTimeout(refreshHistList, 2500);   // รอให้โหลดข้อมูลเดือนปัจจุบันจาก Firebase เสร็จก่อนค่อยจัดรายการ
+        }
         let lastRemoteT = 0;
         async function fbGet() {
             const ctl = new AbortController();
@@ -1604,6 +1885,7 @@
         }
         // ดึงข้อมูลล่าสุดจาก Firebase มาแสดง (ไม่ทับขณะกำลังแก้ไข)
         async function syncFromRemote(force) {
+            if (viewing) return;
             if (!force && (editing || dirty || saving)) return;
             try {
                 const o = await fbGet();
@@ -1618,6 +1900,18 @@
         let saving = false;
         async function save() {
             if (saving) return;
+            if (viewing) {
+                if (blockedByView()) return;
+                saving = true;
+                try {
+                    const hs = getSnapshot(); hs.t = Date.now(); hs.month = viewing;
+                    await histPut(viewing, hs);
+                    setDirty(false);
+                    toast('บันทึกข้อมูลเดือน ' + monthLabel(viewing) + ' เรียบร้อยแล้ว');
+                } catch (e) { console.error(e); toast('บันทึกข้อมูลย้อนหลังไม่สำเร็จ: ' + errHint(e)); }
+                finally { saving = false; }
+                return;
+            }
             saving = true;
             const t = Date.now();
             try {
@@ -1626,20 +1920,36 @@
                 setDirty(false);
                 toast('กำลังบันทึกขึ้น Firebase…');
                 try {
+                    await archiveOldIfNeeded(snap.month);   // เก็บข้อมูลเดือนก่อนหน้าเข้าคลังก่อนเขียนทับ
                     await fbPut(snap);
                     lastRemoteT = t;
-                    toast('บันทึกขึ้น Firebase เรียบร้อยแล้ว ทุกเครื่องเห็นข้อมูลใหม่');
+                    let note = 'บันทึกขึ้น Firebase เรียบร้อยแล้ว ทุกเครื่องเห็นข้อมูลใหม่';
+                    if (snap.month) {
+                        try { await histPut(snap.month, snap); note += ' และเก็บเข้าคลัง ' + monthLabel(snap.month) + ' แล้ว'; }
+                        catch (e) { note += ' (แต่เก็บเข้าคลังย้อนหลังไม่สำเร็จ)'; }
+                    } else {
+                        note += ' (ไม่พบเดือนในชื่อรายงาน เช่น “พ.ย. 69” จึงยังไม่เก็บเข้าคลังย้อนหลัง)';
+                    }
+                    toast(note);
+                    refreshHistList();
                 } catch (e) {
                     toast('บันทึกในเครื่องนี้แล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ (ตรวจสอบ Rules ของฐานข้อมูล / อินเทอร์เน็ต)');
                 }
             } finally { saving = false; }
         }
         function discard() {
+            if (viewing) {
+                const k = viewing;
+                histGet(k).then(o => { if (o && viewing === k) { setSnapshot(o); setDirty(false); toast('ย้อนกลับเป็นข้อมูลที่บันทึกล่าสุดแล้ว'); } })
+                          .catch(() => toast('โหลดข้อมูลไม่สำเร็จ'));
+                return;
+            }
             setSnapshot(loadSaved() || baseline);
             setDirty(false);
             toast('ย้อนกลับเป็นข้อมูลที่บันทึกล่าสุดแล้ว');
         }
         function resetAll() {
+            if (liveOnlyBlocked()) return;
             ls.del(LS_DATA); ls.del(LS_V1);
             setSnapshot(baseline);
             setDirty(false);
@@ -1773,6 +2083,7 @@
 
         // ---- 6) เพิ่มหมวดใหม่ / การ์ดสรุปใหม่
         function addSection() {
+            if (blockedByView()) return;
             if (!editing) setEdit(true);
             const box = $('accordionContainer');
             const id = 'sec-' + Date.now().toString(36);
@@ -1816,6 +2127,7 @@
             toast('เพิ่มหมวดใหม่แล้ว — แก้ชื่อ/ตัวเลข และใช้ “ทำสำเนา” เพื่อเพิ่มรายการ');
         }
         function addCard() {
+            if (blockedByView()) return;
             if (!editing) setEdit(true);
             const grid = document.querySelector('main > section[aria-label] .grid');
             const cards = grid ? grid.querySelectorAll(':scope > .group') : [];
@@ -1848,14 +2160,14 @@
 
         function tryLogin() {
             if (hash($('admPw').value) === pwHash()) {
-                ss.set(SS_AUTH, '1'); closeLogin(); openDrawer(); toast('เข้าสู่ระบบแอดมินแล้ว');
+                ss.set(SS_AUTH, '1'); closeLogin(); openDrawer(); refreshBanner(); toast('เข้าสู่ระบบแอดมินแล้ว');
             } else {
                 $('admLoginErr').hidden = false; $('admPw').select();
             }
         }
         function logout() {
             if (dirty) { toast('มีการแก้ไขที่ยังไม่บันทึก — บันทึกก่อน หรือกด “ย้อนการแก้ไข”'); return; }
-            setEdit(false); ss.del(SS_AUTH); closeDrawer(); toast('ออกจากระบบแล้ว');
+            setEdit(false); ss.del(SS_AUTH); closeDrawer(); refreshBanner(); toast('ออกจากระบบแล้ว');
         }
 
         // ---- 8) ส่งออก / นำเข้า
@@ -1876,7 +2188,7 @@
             resetSearch();
             const clone = document.documentElement.cloneNode(true);
             const dr = clone.querySelector('#admDrawer'); if (dr) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); }
-            ['admOverlay', 'admLogin', 'admEditBar', 'admToast', 'admLoginErr', 'admUnitBar', 'admUnitBox'].forEach(id => { const n = clone.querySelector('#' + id); if (n) n.setAttribute('hidden', ''); });
+            ['admOverlay', 'admLogin', 'admEditBar', 'admToast', 'admLoginErr', 'admUnitBar', 'admUnitBox', 'histBanner'].forEach(id => { const n = clone.querySelector('#' + id); if (n) n.setAttribute('hidden', ''); });
             REGIONS.forEach(t => { const n = clone.querySelector('body > ' + t); if (n) clean(n); });
             clone.querySelector('body').classList.remove('admin-editing');
             clone.className = clone.className.replace(/\bdark\b/g, '').trim();
@@ -1895,6 +2207,7 @@
             toast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว');
         }
         function importJson(file) {
+            if (liveOnlyBlocked()) return;
             const r = new FileReader();
             r.onload = () => {
                 try {
@@ -1910,6 +2223,7 @@
 
         // ---- 9) ค้นหาและแทนที่ทั้งหน้า
         function replaceAll() {
+            if (blockedByView()) return;
             const find = $('admFind').value, repl = $('admRepl').value;
             if (!find) { toast('กรุณากรอกข้อความที่ต้องการค้นหา'); return; }
             let count = 0;
@@ -1921,17 +2235,6 @@
             syncBars(); reflow();
             if (count) { setDirty(true); toast('แทนที่ ' + count + ' จุด — อย่าลืมกด “บันทึก”'); }
             else toast('ไม่พบข้อความที่ค้นหา');
-        }
-
-        // ---- 10) เปลี่ยนรหัสผ่าน
-        function changePw() {
-            const o = $('admPwOld').value, n = $('admPwNew').value, n2 = $('admPwNew2').value;
-            if (hash(o) !== pwHash()) { toast('รหัสผ่านปัจจุบันไม่ถูกต้อง'); return; }
-            if (n.length < 6) { toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร'); return; }
-            if (n !== n2) { toast('การยืนยันรหัสผ่านไม่ตรงกัน'); return; }
-            ls.set(LS_PW, hash(n));
-            $('admPwOld').value = $('admPwNew').value = $('admPwNew2').value = '';
-            toast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
         }
 
         // ---- ป้องกันการคลิกการ์ด/หัวข้อทำงานขณะกำลังแก้ไขข้อความ
@@ -1953,6 +2256,7 @@
             syncFromRemote(true);
             setInterval(() => syncFromRemote(false), 20000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromRemote(false); });
+            initHistory();
 
             // ปุ่มแอดมินอยู่ในส่วนหัวที่ถูกโหลดใหม่ได้ จึงใช้การดักที่ document
             document.addEventListener('click', e => {
@@ -1965,7 +2269,7 @@
             $('admClose').addEventListener('click', closeDrawer);
             $('admOverlay').addEventListener('click', closeDrawer);
 
-            $('admToggleEdit').addEventListener('click', () => { setEdit(!editing); if (editing) closeDrawer(); });
+            $('admToggleEdit').addEventListener('click', () => { if (!editing && blockedByView()) return; setEdit(!editing); if (editing) closeDrawer(); });
             $('admSave').addEventListener('click', save);
             $('admReplaceAll').addEventListener('click', replaceAll);
             $('admExportHtml').addEventListener('click', exportHtml);
@@ -1973,10 +2277,10 @@
             $('admImportJson').addEventListener('click', () => $('admFile').click());
             $('admFile').addEventListener('change', e => { if (e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; });
             twoStep($('admReset'), 'กดอีกครั้งเพื่อยืนยันการรีเซ็ต', resetAll);
-            $('admPwSave').addEventListener('click', changePw);
             $('admLogout').addEventListener('click', logout);
 
             $('admAutoCalc').addEventListener('click', () => {
+                if (blockedByView()) return;
                 autoOn = !autoOn; ls.set(LS_AUTO, autoOn ? '1' : '0'); updateAutoBtn();
                 const changed = syncBars(); refreshEditable();
                 if (changed) setDirty(true);
