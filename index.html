@@ -930,7 +930,7 @@
                                 <div class="space-y-2.5">
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาป่วย</span>
-                                        <span class="font-heading font-semibold text-slate-400 dark:text-slate-500">- คน</span>
+                                        <span class="font-heading font-bold text-teal-600 dark:text-teal-400 text-base">- <span class="text-xs font-normal text-slate-500 dark:text-slate-400">คน</span></span>
                                     </div>
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาพักผ่อน</span>
@@ -952,7 +952,7 @@
                                 <div class="space-y-2.5">
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาป่วย</span>
-                                        <span class="font-heading font-semibold text-slate-400 dark:text-slate-500">- คน</span>
+                                        <span class="font-heading font-bold text-teal-600 dark:text-teal-400 text-base">- <span class="text-xs font-normal text-slate-500 dark:text-slate-400">คน</span></span>
                                     </div>
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาพักผ่อน</span>
@@ -974,7 +974,7 @@
                                 <div class="space-y-2.5">
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาป่วย</span>
-                                        <span class="font-heading font-bold text-rose-600 dark:text-rose-400 text-base">1 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">คน</span></span>
+                                        <span class="font-heading font-bold text-teal-600 dark:text-teal-400 text-base">1 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">คน</span></span>
                                     </div>
                                     <div class="flex items-center justify-between text-sm">
                                         <span class="text-slate-600 dark:text-slate-300">ลาพักผ่อน</span>
@@ -1382,9 +1382,29 @@
         }
 
         // ---- 1) ทำเครื่องหมายช่องข้อความที่แก้ไขได้ทุกช่อง (เรียกซ้ำได้ทุกครั้งที่โครงสร้างเปลี่ยน)
+        // ---- ทำให้ตัวเลขในหมวด "การลา" ทุกช่องใช้สีและฟอนต์เดียวกัน (รวมข้อมูลที่โหลดมาจากฐานข้อมูล)
+        function normalizeLeave() {
+            document.querySelectorAll('.accordion-content [class~="space-y-2.5"] > div').forEach(r => {
+                const l = r.querySelector(':scope > span:first-child'), v = r.querySelector(':scope > span:last-child');
+                if (!v || v === l) return;
+                v.className = 'font-heading font-bold text-teal-600 dark:text-teal-400 text-base';
+                if (v.children.length === 0) {
+                    const m = v.textContent.match(/^\s*(\S+)\s+(คน)\s*$/);
+                    if (m) {
+                        v.textContent = m[1] + ' ';
+                        const u = document.createElement('span');
+                        u.className = 'text-xs font-normal text-slate-500 dark:text-slate-400';
+                        u.textContent = m[2];
+                        v.appendChild(u);
+                    }
+                }
+            });
+        }
+
         let eidN = -1;
         const newEid = () => 'e' + (++eidN);
         function markEditable() {
+            normalizeLeave();
             let max = -1;
             document.querySelectorAll('[data-eid]').forEach(e => {
                 const n = parseInt(e.dataset.eid.slice(1), 10);
